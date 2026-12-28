@@ -5,8 +5,9 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import FoodForm from "@/components/food/FoodForm";
 import Sheet from "@/components/food/Sheet";
 import { dayLabel, fmt, localDate, shiftDate } from "@/lib/dates";
-import { FOOD_MEALS, type NewFoodEntry } from "@/lib/food";
+import { FOOD_MEALS, groupByMeal, type NewFoodEntry } from "@/lib/food";
 import type { HealthNote } from "@/lib/gemini";
+import type { FoodEntry } from "@/lib/notion";
 import { usePasscode } from "@/lib/passcode-client";
 import { chatFood, logFoods } from "./actions";
 
@@ -73,8 +74,16 @@ function historyText(m: Message): string {
 
 const noopSubscribe = () => () => {};
 
+interface Props {
+  initialDate?: string;
+  recent: RecentFood[];
+  // Entries from the last day or so; null when they couldn't be loaded
+  latest: FoodEntry[] | null;
+  openManual?: boolean;
+}
+
 // Passcode and dates come from the device, so this renders on the client only.
-export default function FoodChat(props: { initialDate?: string; recent: RecentFood[]; openManual?: boolean }) {
+export default function FoodChat(props: Props) {
   const isClient = useSyncExternalStore(noopSubscribe, () => true, () => false);
   return (
     <main className="h-dvh bg-neutral-950 text-white flex flex-col">
@@ -83,7 +92,7 @@ export default function FoodChat(props: { initialDate?: string; recent: RecentFo
   );
 }
 
-function Chat({ initialDate, recent, openManual }: { initialDate?: string; recent: RecentFood[]; openManual?: boolean }) {
+function Chat({ initialDate, recent, latest, openManual }: Props) {
   const today = localDate();
   const yesterday = shiftDate(today, -1);
   const [logDate, setLogDate] = useState(initialDate && initialDate <= today ? initialDate : today);
@@ -279,6 +288,7 @@ function Chat({ initialDate, recent, openManual }: { initialDate?: string; recen
             />
           </label>
         </div>
+        <TodayPeek entries={latest?.filter((e) => e.date === today) ?? null} />
       </header>
 
       <div className="flex-1 min-h-0 overflow-y-auto">
@@ -422,6 +432,43 @@ function Chat({ initialDate, recent, openManual }: { initialDate?: string; recen
         />
       </Sheet>
     </>
+  );
+}
+
+// Collapsed list of what's already logged today, for a quick look while logging
+function TodayPeek({ entries }: { entries: FoodEntry[] | null }) {
+  const total = entries?.reduce((s, e) => s + (e.calories ?? 0), 0) ?? 0;
+  return (
+    <details className="group rounded-2xl bg-neutral-900 border border-neutral-800 overflow-hidden">
+      <summary className="flex items-center gap-3 px-4 py-3 text-sm cursor-pointer list-none [&::-webkit-details-marker]:hidden hover:bg-neutral-800/40">
+        <span className="flex-1 font-medium">Logged today</span>
+        {entries && (
+          <span className="text-neutral-400 tabular-nums">
+            {entries.length} {entries.length === 1 ? "item" : "items"} · {fmt(total)} kcal
+          </span>
+        )}
+        <svg viewBox="0 0 20 20" className="h-4 w-4 text-neutral-500 transition-transform group-open:rotate-180" fill="currentColor" aria-hidden>
+          <path d="M5.2 7.5a1 1 0 0 1 1.4 0L10 10.9l3.4-3.4a1 1 0 1 1 1.4 1.4l-4.1 4.1a1 1 0 0 1-1.4 0L5.2 8.9a1 1 0 0 1 0-1.4z" />
+        </svg>
+      </summary>
+      <div className="max-h-[40dvh] overflow-y-auto overscroll-contain px-4 pt-1 pb-3 flex flex-col gap-3">
+        {entries === null && <p className="text-sm text-neutral-500">Couldn’t load today’s log.</p>}
+        {entries?.length === 0 && <p className="text-sm text-neutral-500">Nothing logged yet today.</p>}
+        {groupByMeal(entries ?? []).map(([meal, items]) => (
+          <section key={meal} aria-label={meal}>
+            <h3 className="text-xs uppercase tracking-wider text-neutral-500 font-medium">{meal}</h3>
+            <ul>
+              {items.map((e) => (
+                <li key={e.id} className="flex items-baseline gap-3 py-1 text-sm">
+                  <span className="flex-1 min-w-0 break-words text-neutral-200">{e.foodItem || e.name}</span>
+                  <span className="shrink-0 tabular-nums text-neutral-400">{e.calories == null ? "—" : fmt(e.calories)} kcal</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </details>
   );
 }
 

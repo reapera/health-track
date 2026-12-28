@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { calorieTarget } from "@/lib/food";
+import { calorieTarget, groupByMeal } from "@/lib/food";
 import { dayLabel, fmt } from "@/lib/dates";
 import { fetchFoodLog, type FoodEntry } from "@/lib/notion";
 import { daysAgo, today } from "@/lib/utils";
@@ -10,20 +10,8 @@ export const dynamic = "force-dynamic";
 // Server Actions on this page wait for Notion's query to reflect each write
 export const maxDuration = 30;
 
-const MEAL_ORDER = ["Breakfast", "Morning", "Morning Snack", "Lunch", "Afternoon Snack", "Dinner", "Snack", "Evening Snack"];
-
 function sum(entries: FoodEntry[], key: "calories" | "protein") {
   return entries.reduce((s, e) => s + (e[key] ?? 0), 0);
-}
-
-function groupByMeal(entries: FoodEntry[]) {
-  const map = new Map<string, FoodEntry[]>();
-  for (const e of entries) {
-    const key = e.meal ?? "Other";
-    map.set(key, [...(map.get(key) ?? []), e]);
-  }
-  const rank = (m: string) => (MEAL_ORDER.includes(m) ? MEAL_ORDER.indexOf(m) : 99);
-  return [...map.entries()].sort(([a], [b]) => rank(a) - rank(b));
 }
 
 function Progress({ value, target, tone }: { value: number; target: number; tone: "hero" | "row" }) {
