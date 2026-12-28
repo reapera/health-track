@@ -146,6 +146,7 @@ export function FoodAddSkeleton() {
           <Bone className="h-9 w-24 rounded-full" />
           <Bone className="h-9 w-28 rounded-full" />
         </div>
+        <Bone className="h-11 w-full rounded-2xl" />
       </header>
       <div className="flex-1 w-full max-w-xl mx-auto px-4 pt-10 flex flex-col items-center gap-3">
         <p className="text-2xl font-semibold">What did you eat?</p>

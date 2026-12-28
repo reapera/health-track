@@ -57,3 +57,16 @@ export function calorieTarget(): number | null {
   const n = Number(process.env.DAILY_CALORIE_TARGET);
   return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
 }
+
+const MEAL_ORDER = ["Breakfast", "Morning", "Morning Snack", "Lunch", "Afternoon Snack", "Dinner", "Snack", "Evening Snack"];
+
+// Groups a day's entries by meal, in the order the meals are eaten
+export function groupByMeal<T extends { meal: string | null }>(entries: T[]): [string, T[]][] {
+  const map = new Map<string, T[]>();
+  for (const e of entries) {
+    const key = e.meal ?? "Other";
+    map.set(key, [...(map.get(key) ?? []), e]);
+  }
+  const rank = (m: string) => (MEAL_ORDER.includes(m) ? MEAL_ORDER.indexOf(m) : 99);
+  return [...map.entries()].sort(([a], [b]) => rank(a) - rank(b));
+}
