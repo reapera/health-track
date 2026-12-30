@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- One segment per dashboard section: weight, food, steps, workout -->
+  <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#172033"/><stop offset="1" stop-color="#030712"/></linearGradient></defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g fill="none" stroke-width="58" stroke-linecap="round">
+    <path d="M256 180C236 142 206 122 174 122C126 122 96 158 96 204C96 280 174 346 256 412" stroke="#34d399" pathLength="100" stroke-dasharray="31.5 200" stroke-dashoffset="-11.5"/>
+    <path d="M256 180C276 142 306 122 338 122C386 122 416 158 416 204C416 280 338 346 256 412" stroke="#f97316" pathLength="100" stroke-dasharray="31.5 200" stroke-dashoffset="-11.5"/>
+    <path d="M256 180C276 142 306 122 338 122C386 122 416 158 416 204C416 280 338 346 256 412" stroke="#38bdf8" pathLength="100" stroke-dasharray="32 200" stroke-dashoffset="-59.5"/>
+    <path d="M256 180C236 142 206 122 174 122C126 122 96 158 96 204C96 280 174 346 256 412" stroke="#818cf8" pathLength="100" stroke-dasharray="32 200" stroke-dashoffset="-59.5"/>
+  </g>
+</svg>
